@@ -1,0 +1,15 @@
+myenv/
+venv/
+.venv/
+.git/
+.github/
+.dvc/
+.vscode/
+__pycache__/
+*.pyc
+data/
+mlruns/
+mlartifacts/
+mlflow.db
+reports/
+.ipynb_checkpoints/

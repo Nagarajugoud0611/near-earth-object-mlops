@@ -1,0 +1,149 @@
+schema: '2.0'
+stages:
+  data_ingestion:
+    cmd: python -m src.data_ingestion
+    deps:
+    - path: data/raw/neo.csv
+      hash: md5
+      md5: 2a41bb2f2b9511213c022864ddf2b29a
+      size: 9481964
+    - path: src/data_ingestion.py
+      hash: md5
+      md5: 2e8aba8c5cc92b3b59f1d2eaeac28dc3
+      size: 1109
+    params:
+      params.yaml:
+        data_ingestion:
+          raw_path: data/raw/neo.csv
+          test_size: 0.2
+          random_state: 42
+    outs:
+    - path: data/ingested
+      hash: md5
+      md5: b422d3846d870bc7806940994eaeb05c.dir
+      size: 9572933
+      nfiles: 2
+  data_preprocessing:
+    cmd: python -m src.data_preprocessing
+    deps:
+    - path: data/ingested
+      hash: md5
+      md5: b422d3846d870bc7806940994eaeb05c.dir
+      size: 9572933
+      nfiles: 2
+    - path: src/data_preprocessing.py
+      hash: md5
+      md5: 123c6d6888104038b6e04b3fe06fafb5
+      size: 1163
+    params:
+      params.yaml:
+        data_preprocessing:
+          drop_columns:
+          - id
+          - name
+          - orbiting_body
+          - sentry_object
+          target: hazardous
+    outs:
+    - path: data/processed/clean
+      hash: md5
+      md5: 19655a96e6f5fc0d9360978ae5e86f56.dir
+      size: 6268185
+      nfiles: 2
+  feature_engineering:
+    cmd: python -m src.feature_engineering
+    deps:
+    - path: data/processed/clean
+      hash: md5
+      md5: 19655a96e6f5fc0d9360978ae5e86f56.dir
+      size: 6268185
+      nfiles: 2
+    - path: neo_features.py
+      hash: md5
+      md5: 6e187e1c74dfbbeadeba1dbf6696bcc5
+      size: 1934
+    - path: src/feature_engineering.py
+      hash: md5
+      md5: d72c38ff3c1a35da4e551458739bb0e7
+      size: 794
+    outs:
+    - path: data/processed/features
+      hash: md5
+      md5: d6cbdbc354171b9f75b6c4ff552d00d4.dir
+      size: 16227508
+      nfiles: 2
+  model_building:
+    cmd: python -m src.model_building
+    deps:
+    - path: data/processed/features
+      hash: md5
+      md5: d6cbdbc354171b9f75b6c4ff552d00d4.dir
+      size: 16227508
+      nfiles: 2
+    - path: neo_features.py
+      hash: md5
+      md5: 6e187e1c74dfbbeadeba1dbf6696bcc5
+      size: 1934
+    - path: src/model_building.py
+      hash: md5
+      md5: 8be4def5bfdb64cc7e923b907cf2b49c
+      size: 2253
+    params:
+      params.yaml:
+        model_building:
+          model: decision_tree
+          scaler: standard
+          random_state: 42
+          decision_tree:
+            criterion: log_loss
+            max_depth: 29
+            min_samples_split: 7
+            min_samples_leaf: 1
+            max_features: sqrt
+          random_forest:
+            n_estimators: 100
+            max_depth: 29
+            min_samples_split: 4
+            min_samples_leaf: 2
+            class_weight: balanced
+          knn:
+            n_neighbors: 5
+            weights: uniform
+            p: 2
+          gaussian_nb:
+            var_smoothing: 1e-09
+          gradient_boosting:
+            n_estimators: 100
+            learning_rate: 0.1
+            max_depth: 3
+    outs:
+    - path: models/model.pkl
+      hash: md5
+      md5: e37c33db4358930ea9faf864aea2fe4d
+      size: 514823
+  model_evaluation:
+    cmd: python -m src.model_evaluation
+    deps:
+    - path: data/processed/clean
+      hash: md5
+      md5: 19655a96e6f5fc0d9360978ae5e86f56.dir
+      size: 6268185
+      nfiles: 2
+    - path: models/model.pkl
+      hash: md5
+      md5: e37c33db4358930ea9faf864aea2fe4d
+      size: 514823
+    - path: src/model_evaluation.py
+      hash: md5
+      md5: 1edebb0cae86f1f664ad13770508ddbd
+      size: 2397
+    params:
+      params.yaml:
+        mlflow:
+          tracking_uri: sqlite:///mlflow.db
+          experiment_name: NEO_DVC_Pipeline
+    outs:
+    - path: reports/metrics.json
+      hash: md5
+      md5: 11160627210f34ac4b243bcf80d8246e
+      size: 245

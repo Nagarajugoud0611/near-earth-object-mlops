@@ -1,0 +1,40 @@
+data_ingestion:
+  raw_path: data/raw/neo.csv
+  test_size: 0.2
+  random_state: 42
+
+data_preprocessing:
+  drop_columns: [id, name, orbiting_body, sentry_object]
+  target: hazardous
+
+model_building:
+  # decision_tree | random_forest | knn | gaussian_nb | gradient_boosting
+  model: decision_tree
+  scaler: standard            # standard | minmax
+  random_state: 42
+  decision_tree:              # best trial from your Optuna run (test F1 0.433)
+    criterion: log_loss
+    max_depth: 29
+    min_samples_split: 7
+    min_samples_leaf: 1
+    max_features: sqrt
+  random_forest:
+    n_estimators: 100
+    max_depth: 29
+    min_samples_split: 4
+    min_samples_leaf: 2
+    class_weight: balanced
+  knn:
+    n_neighbors: 5
+    weights: uniform
+    p: 2
+  gaussian_nb:
+    var_smoothing: 1.0e-9
+  gradient_boosting:
+    n_estimators: 100
+    learning_rate: 0.1
+    max_depth: 3
+
+mlflow:
+  tracking_uri: sqlite:///mlflow.db
+  experiment_name: NEO_DVC_Pipeline

@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Syntax check
+        run: python -m compileall src app.py neo_features.py
+
+      # Runs every stage in order (same as `dvc repro`, without needing a DVC remote)
+      - name: Run pipeline stages
+        run: |
+          python -m src.data_ingestion
+          python -m src.data_preprocessing
+          python -m src.feature_engineering
+          python -m src.model_building
+          python -m src.model_evaluation
+
+      - name: Build Docker image
+        run: docker build -t neo-app .
