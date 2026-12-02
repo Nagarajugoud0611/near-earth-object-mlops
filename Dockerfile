@@ -8,9 +8,11 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# App code + the trained model produced by `dvc repro`
-COPY app.py neo_features.py ./
+# App code + monitoring module + champion model & benchmark reports produced by `dvc repro`
+COPY app.py neo_features.py params.yaml ./
+COPY src/ ./src/
 COPY models/ ./models/
+COPY reports/ ./reports/
 
 EXPOSE 8501
 CMD ["streamlit", "run", "app.py", "--server.port=8501", "--server.address=0.0.0.0"]

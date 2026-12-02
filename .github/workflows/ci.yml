@@ -20,7 +20,7 @@ jobs:
         run: pip install -r requirements.txt
 
       - name: Syntax check
-        run: python -m compileall src app.py neo_features.py
+        run: python -m compileall src tests app.py neo_features.py
 
       # Runs every stage in order (same as `dvc repro`, without needing a DVC remote)
       - name: Run pipeline stages
@@ -30,6 +30,12 @@ jobs:
           python -m src.feature_engineering
           python -m src.model_building
           python -m src.model_evaluation
+
+      - name: Run unit and integration tests
+        run: pytest -v
+
+      - name: Run data drift check (sample traffic)
+        run: python -m src.monitor_drift --generate-sample-data
 
       - name: Build Docker image
         run: docker build -t neo-app .

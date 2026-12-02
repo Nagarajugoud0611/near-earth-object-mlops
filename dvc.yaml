@@ -38,6 +38,10 @@ stages:
       - model_building
     outs:
       - models/model.pkl
+      - reports/model_comparison.csv:
+          cache: false
+      - reports/model_selection.json:
+          cache: false
 
   model_evaluation:
     cmd: python -m src.model_evaluation

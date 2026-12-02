@@ -1,0 +1,67 @@
+{
+    "timestamp": "2026-12-01T10:30:01.350832+00:00",
+    "reference_samples": 72668,
+    "current_samples": 200,
+    "total_features": 5,
+    "drifted_features": 0,
+    "drift_share_pct": 0.0,
+    "dataset_drift_detected": false,
+    "dataset_drift_threshold_pct": 50.0,
+    "features": {
+        "est_diameter_min": {
+            "drift_detected": false,
+            "p_value": 0.47345685433056517,
+            "ks_statistic": 0.05905818241867122,
+            "threshold": 0.05,
+            "reference_mean": 0.12819754559575053,
+            "reference_std": 0.31348402348408005,
+            "current_mean": 0.12528155500000002,
+            "current_std": 0.23760189617081548,
+            "mean_shift": -0.0029159905957505117
+        },
+        "est_diameter_max": {
+            "drift_detected": false,
+            "p_value": 0.47345685433056517,
+            "ks_statistic": 0.05905818241867122,
+            "threshold": 0.05,
+            "reference_mean": 0.28665842649934087,
+            "reference_std": 0.7009715863692841,
+            "current_mean": 0.28013818,
+            "current_std": 0.5312940832143415,
+            "mean_shift": -0.006520246499340854
+        },
+        "relative_velocity": {
+            "drift_detected": false,
+            "p_value": 0.5237435409488347,
+            "ks_statistic": 0.05678923322507834,
+            "threshold": 0.05,
+            "reference_mean": 48056.34139478332,
+            "reference_std": 25256.86417803131,
+            "current_mean": 46061.058150000004,
+            "current_std": 25496.323221290517,
+            "mean_shift": -1995.2832447833134
+        },
+        "miss_distance": {
+            "drift_detected": false,
+            "p_value": 0.8452893250502354,
+            "ks_statistic": 0.042720317058402624,
+            "threshold": 0.05,
+            "reference_mean": 37091387.92275463,
+            "reference_std": 22354551.711706195,
+            "current_mean": 36178849.8706,
+            "current_std": 21749615.770706974,
+            "mean_shift": -912538.0521546304
+        },
+        "absolute_magnitude": {
+            "drift_detected": false,
+            "p_value": 0.712382502073136,
+            "ks_statistic": 0.04876479330654482,
+            "threshold": 0.05,
+            "reference_mean": 23.52540876314196,
+            "reference_std": 2.8982945771454007,
+            "current_mean": 23.53425,
+            "current_std": 2.805746680921141,
+            "mean_shift": 0.00884123685803928
+        }
+    }
+}

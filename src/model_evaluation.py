@@ -13,8 +13,17 @@ TARGET = "hazardous"
 
 
 def load_params(path="params.yaml"):
-    with open(path) as f:
+    with open(path, encoding="utf-8") as f:
         return yaml.safe_load(f)
+
+
+def resolve_active_model_name(params):
+    configured = params["model_building"]["model"]
+    if configured == "auto" and os.path.exists("reports/model_selection.json"):
+        with open("reports/model_selection.json", encoding="utf-8") as f:
+            selection = json.load(f)
+        return selection["champion"]["model_name"]
+    return configured
 
 
 def main():
@@ -38,24 +47,33 @@ def main():
     }
 
     os.makedirs("reports", exist_ok=True)
-    with open("reports/metrics.json", "w") as f:
+    with open("reports/metrics.json", "w", encoding="utf-8") as f:
         json.dump(metrics, f, indent=2)
     print(json.dumps(metrics, indent=2))
 
     # Log the run to MLflow (skipped quietly if mlflow isn't installed)
     try:
         import mlflow
+        active_model = resolve_active_model_name(params)
         mlflow.set_tracking_uri(params["mlflow"]["tracking_uri"])
         mlflow.set_experiment(params["mlflow"]["experiment_name"])
-        with mlflow.start_run(run_name=params["model_building"]["model"]):
-            mlflow.log_param("model", params["model_building"]["model"])
+        with mlflow.start_run(run_name=active_model):
+            mlflow.log_param("model", active_model)
+            mlflow.log_param("selection_mode", params["model_building"]["model"])
             mlflow.log_param("scaler", params["model_building"]["scaler"])
-            mlflow.log_params({f"hp_{k}": v for k, v in
-                               params["model_building"][params["model_building"]["model"]].items()})
+            if active_model in params["model_building"]:
+                mlflow.log_params({
+                    f"hp_{k}": v
+                    for k, v in params["model_building"][active_model].items()
+                })
             for k in ["accuracy", "precision", "recall", "f1"]:
                 mlflow.log_metric(f"test_{k}", metrics[k])
             mlflow.log_artifact("models/model.pkl")
             mlflow.log_artifact("reports/metrics.json")
+            if os.path.exists("reports/model_comparison.csv"):
+                mlflow.log_artifact("reports/model_comparison.csv")
+            if os.path.exists("reports/model_selection.json"):
+                mlflow.log_artifact("reports/model_selection.json")
         print("Logged to MLflow")
     except ImportError:
         print("mlflow not installed - skipped MLflow logging")

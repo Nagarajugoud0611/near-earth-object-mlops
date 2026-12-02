@@ -1,0 +1,128 @@
+{
+  "selection_mode": "auto",
+  "selection_metric": "Multi-Criteria Score (CV F1, Test F1, Size, Overfit, Latency)",
+  "cv_folds": 3,
+  "scaler": "standard",
+  "champion": {
+    "model_name": "random_forest",
+    "display_name": "Random Forest",
+    "rank": 1,
+    "criteria": {
+      "cv_f1": 0.5175,
+      "training_f1": 0.7044,
+      "testing_f1": 0.5288,
+      "test_accuracy": 0.8589,
+      "precision": 0.3917,
+      "recall": 0.8139,
+      "overfit_gap": 0.1756,
+      "prediction_time_ms": 7.29,
+      "model_size_mb": 43.863,
+      "multi_criteria_score": 0.812
+    },
+    "explanation": "Finalised Random Forest as the production champion from 5 candidate models using multi-criteria ranking (Score=0.8120: 50% CV F1, 25% Testing F1, 15% Size, 5% Overfit gap, 5% Latency). Achieved CV F1=0.5175, Test F1=0.5288, Accuracy=0.8589, Recall=0.8139, and Size=43.863 MB."
+  },
+  "runner_up": {
+    "model_name": "gaussian_nb",
+    "display_name": "Gaussian NB",
+    "rank": 2,
+    "criteria": {
+      "cv_f1": 0.4016,
+      "training_f1": 0.4015,
+      "testing_f1": 0.4206,
+      "test_accuracy": 0.8287,
+      "precision": 0.3135,
+      "recall": 0.6391,
+      "overfit_gap": -0.0192,
+      "prediction_time_ms": 0.34,
+      "model_size_mb": 0.002,
+      "multi_criteria_score": 0.6828
+    }
+  },
+  "candidates": [
+    {
+      "model_name": "random_forest",
+      "display_name": "Random Forest",
+      "rank": 1,
+      "criteria": {
+        "cv_f1": 0.5175,
+        "training_f1": 0.7044,
+        "testing_f1": 0.5288,
+        "test_accuracy": 0.8589,
+        "precision": 0.3917,
+        "recall": 0.8139,
+        "overfit_gap": 0.1756,
+        "prediction_time_ms": 7.29,
+        "model_size_mb": 43.863,
+        "multi_criteria_score": 0.812
+      }
+    },
+    {
+      "model_name": "gaussian_nb",
+      "display_name": "Gaussian NB",
+      "rank": 2,
+      "criteria": {
+        "cv_f1": 0.4016,
+        "training_f1": 0.4015,
+        "testing_f1": 0.4206,
+        "test_accuracy": 0.8287,
+        "precision": 0.3135,
+        "recall": 0.6391,
+        "overfit_gap": -0.0192,
+        "prediction_time_ms": 0.34,
+        "model_size_mb": 0.002,
+        "multi_criteria_score": 0.6828
+      }
+    },
+    {
+      "model_name": "decision_tree",
+      "display_name": "Decision Tree",
+      "rank": 3,
+      "criteria": {
+        "cv_f1": 0.4091,
+        "training_f1": 0.7932,
+        "testing_f1": 0.4437,
+        "test_accuracy": 0.9046,
+        "precision": 0.513,
+        "recall": 0.3908,
+        "overfit_gap": 0.3495,
+        "prediction_time_ms": 0.15,
+        "model_size_mb": 0.491,
+        "multi_criteria_score": 0.6685
+      }
+    },
+    {
+      "model_name": "knn",
+      "display_name": "KNN",
+      "rank": 4,
+      "criteria": {
+        "cv_f1": 0.3743,
+        "training_f1": 0.5769,
+        "testing_f1": 0.3779,
+        "test_accuracy": 0.9013,
+        "precision": 0.4884,
+        "recall": 0.3083,
+        "overfit_gap": 0.199,
+        "prediction_time_ms": 26.1,
+        "model_size_mb": 7.405,
+        "multi_criteria_score": 0.4901
+      }
+    },
+    {
+      "model_name": "gradient_boosting",
+      "display_name": "Gradient Boosting",
+      "rank": 5,
+      "criteria": {
+        "cv_f1": 0.243,
+        "training_f1": 0.2583,
+        "testing_f1": 0.2705,
+        "test_accuracy": 0.9145,
+        "precision": 0.7978,
+        "recall": 0.1629,
+        "overfit_gap": -0.0123,
+        "prediction_time_ms": 1.57,
+        "model_size_mb": 0.136,
+        "multi_criteria_score": 0.2468
+      }
+    }
+  ]
+}

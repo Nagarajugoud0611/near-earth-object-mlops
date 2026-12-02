@@ -11,5 +11,4 @@ data/
 mlruns/
 mlartifacts/
 mlflow.db
-reports/
 .ipynb_checkpoints/
