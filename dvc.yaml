@@ -37,20 +37,26 @@ stages:
     params:
       - model_building
     outs:
-      - models/model.pkl
-      - reports/model_comparison.csv:
-          cache: false
-      - reports/model_selection.json:
-          cache: false
+      - models/candidates
 
   model_evaluation:
     cmd: python -m src.model_evaluation
     deps:
       - src/model_evaluation.py
-      - models/model.pkl
+      - neo_features.py
+      - models/candidates
       - data/processed/clean
     params:
+      - model_building.model
+      - model_building.scaler
+      - model_evaluation
       - mlflow
+    outs:
+      - models/model.pkl
+      - reports/model_comparison.csv:
+          cache: false
+      - reports/model_selection.json:
+          cache: false
     metrics:
       - reports/metrics.json:
           cache: false

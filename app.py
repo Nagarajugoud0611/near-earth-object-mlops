@@ -321,9 +321,12 @@ with tab_metrics:
     if selection and COMPARISON_PATH.exists():
         cv_folds = selection.get("cv_folds", 3)
         n_models = len(selection.get("candidates", []))
+        max_size = selection.get("max_model_size_mb")
+        size_note = f", max size `<= {max_size:g} MB`" if max_size is not None else ""
         st.write(
             f"All {n_models} candidate classification models were evaluated with {cv_folds}-fold "
-            f"Stratified CV and ranked by multi-criteria **Score** (CV F1, Testing F1, Size, Overfit gap, and Latency):"
+            f"Stratified CV{size_note} and ranked by multi-criteria **Score** "
+            f"(CV F1, Testing F1, Size, Overfit gap, and Latency):"
         )
 
         comp_df = pd.read_csv(COMPARISON_PATH)
@@ -367,6 +370,7 @@ with tab_metrics:
             "Overfit gap",
             "CV F1",
             "Size (MB)",
+            "Size Limit",
             "Score",
         ]
         table_df = comp_df[[c for c in display_cols if c in comp_df.columns]]
