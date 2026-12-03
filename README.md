@@ -1,16 +1,16 @@
 # ☄️ Near-Earth Object (NEO) Hazard Classification: End-to-End MLOps Pipeline
 
-An end-to-end MLOps project that predicts whether a near-Earth object (asteroid) is **hazardous**, using a reproducible DVC pipeline, MLflow experiment tracking, automated model selection, data drift monitoring, a Streamlit web app, Docker packaging and GitHub Actions CI.
+An end-to-end MLOps project that predicts whether a near-Earth object (asteroid) is **hazardous**, using a reproducible DVC pipeline, MLflow experiment tracking, size-aware automated model selection, data drift monitoring, a Streamlit web app, Docker packaging and GitHub Actions CI.
 
-🔗 **Live app:** http://near-earth-object-mlops-ecfnltwknhm975cuztscau.streamlit.app/
+🔗 **Live app:** https://near-earth-object-mlops-ecfnltwknhm975cuztscau.streamlit.app/
 
 ---
 
 ## Features
 
 - **Reproducible pipeline** with DVC: ingestion → preprocessing → feature engineering → model building → evaluation
-- **Model benchmarking:** 5 candidate models compared using cross-validation, with automatic champion selection
-- **Multi-criteria ranking:** 50% CV F1, 25% test F1, 15% model size, 5% overfit gap, 5% latency
+- **Model benchmarking:** 5 candidate models compared using stratified cross-validation and held-out test metrics
+- **Size-aware champion selection:** a hard model size cap (`max_model_size_mb`, currently 10 MB) disqualifies oversized models, then the remaining models are ranked by a weighted score of CV F1, test F1, model size, overfit gap and latency
 - **Experiment tracking** with MLflow
 - **Streamlit app** for live predictions, class probabilities, model lineage, benchmark charts and a drift dashboard
 - **Data drift monitoring** using the Kolmogorov-Smirnov two-sample test, with logged inference requests
@@ -20,18 +20,18 @@ An end-to-end MLOps project that predicts whether a near-Earth object (asteroid)
 
 ## Champion Model
 
-The current champion is a **Random Forest** (selected from 5 candidates).
+The current champion is **Gaussian NB**, selected from 5 candidates under a **10 MB size limit**.
 
 | Metric | Value |
 |---|---|
-| CV F1 | 0.5175 |
-| Test F1 | 0.5288 |
-| Test Accuracy | 0.8589 |
-| Precision | 0.3917 |
-| Recall | 0.8139 |
-| Model size | ~43.9 MB |
+| CV F1 | 0.4016 |
+| Test F1 | 0.4206 |
+| Test Accuracy | 0.8287 |
+| Precision | 0.3135 |
+| Recall | 0.6391 |
+| Model size | 0.002 MB |
 
-The model favors **recall** (0.81), which suits a hazard-detection use case where missing a dangerous object costs more than a false alarm. Full results are in `reports/model_comparison.csv` and `reports/model_selection.json`.
+**Why not the most accurate model?** Random Forest scored higher (Test F1 0.5288, Recall 0.8139) but is about 43.9 MB, so the size limit excludes it. The limit and the score weights are configurable in `params.yaml`, so the trade-off between accuracy and deployment size is explicit and adjustable. Full results are in `reports/model_comparison.csv` and `reports/model_selection.json`.
 
 ## Input Features
 
@@ -52,7 +52,7 @@ The model takes 5 raw numeric features and does all feature engineering internal
 ```
 ├── app.py                  # Streamlit application
 ├── neo_features.py         # Shared feature engineering (used by training + app)
-├── params.yaml             # Pipeline parameters
+├── params.yaml             # Pipeline parameters (incl. size limit and score weights)
 ├── dvc.yaml / dvc.lock     # DVC pipeline definition
 ├── requirements.txt
 ├── Dockerfile
@@ -62,10 +62,10 @@ The model takes 5 raw numeric features and does all feature engineering internal
 │   ├── data_ingestion.py
 │   ├── data_preprocessing.py
 │   ├── feature_engineering.py
-│   ├── model_building.py   # Trains + compares candidates, selects champion
-│   ├── model_evaluation.py # Evaluates champion, logs to MLflow
+│   ├── model_building.py   # Trains all candidates with CV, saves them to models/candidates/
+│   ├── model_evaluation.py # Scores candidates, applies size limit, selects champion, logs to MLflow
 │   └── monitor_drift.py    # Drift detection + inference logging
-├── models/model.pkl        # Champion model
+├── models/model.pkl        # Champion model (candidates are git-ignored)
 ├── reports/                # Metrics, benchmark and drift reports
 ├── tests/                  # pytest suite
 └── .github/workflows/ci.yml
